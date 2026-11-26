@@ -34,7 +34,7 @@ fn map_engine_error(err: contextfold_core::EngineError) -> PyErr {
 }
 
 /// Convert a `serde_json::Value` into a native Python object.
-fn json_to_py(py: Python<'_>, v: &serde_json::Value) -> PyObject {
+fn json_to_py(py: Python<'_>, v: &serde_json::Value) -> Py<PyAny> {
     use serde_json::Value::*;
     match v {
         Null => py.None(),
@@ -81,7 +81,7 @@ impl Tokenizer for PyTokenizer {
         &self.name
     }
     fn count(&self, text: &str) -> u64 {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             self.obj
                 .call_method1(py, "count", (text,))
                 .and_then(|r| r.extract::<u64>(py))
@@ -137,7 +137,7 @@ fn parse_language(name: &str) -> PyResult<LanguageId> {
 }
 
 /// A typed transformation result.
-#[pyclass(name = "FoldResult")]
+#[pyclass(name = "FoldResult", skip_from_py_object)]
 #[derive(Clone)]
 pub struct PyFoldResult {
     #[pyo3(get)]
@@ -169,7 +169,7 @@ impl PyFoldResult {
 }
 
 /// A transformation report.
-#[pyclass(name = "Report")]
+#[pyclass(name = "Report", skip_from_py_object)]
 #[derive(Clone)]
 pub struct PyReport {
     inner: contextfold_core::Report,
@@ -243,7 +243,7 @@ impl PyReport {
     }
 
     /// The full report as a Python dict.
-    fn to_dict(&self, py: Python<'_>) -> PyResult<PyObject> {
+    fn to_dict(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
         let value = serde_json::to_value(&self.inner)
             .map_err(|e| ContextFoldError::new_err(format!("failed to serialize report: {e}")))?;
         Ok(json_to_py(py, &value))
@@ -379,7 +379,7 @@ impl PyFoldRequest {
             let tokenizer = self.tokenizer.as_ref().ok_or_else(|| {
                 InvalidConfigError::new_err("budget_tokens requires a tokenizer object")
             })?;
-            let name: String = Python::with_gil(|py| {
+            let name: String = Python::attach(|py| {
                 tokenizer
                     .bind(py)
                     .getattr("name")
@@ -387,7 +387,7 @@ impl PyFoldRequest {
                     .and_then(|n| n.extract::<String>().ok())
                     .unwrap_or_else(|| "caller-supplied".to_string())
             });
-            let obj = Python::with_gil(|py| tokenizer.clone_ref(py));
+            let obj = Python::attach(|py| tokenizer.clone_ref(py));
             req.budget = Some(Budget {
                 max: b,
                 metric: BudgetMetric::Tokens,
@@ -555,7 +555,7 @@ fn profiles() -> Vec<String> {
 
 /// Return documentation metadata for a profile.
 #[pyfunction]
-fn profile_info(py: Python<'_>, name: &str) -> PyResult<PyObject> {
+fn profile_info(py: Python<'_>, name: &str) -> PyResult<Py<PyAny>> {
     let profile = Profile::named(name).map_err(map_engine_error)?;
     let value = serde_json::to_value(&profile)
         .map_err(|e| ContextFoldError::new_err(format!("failed to serialize profile: {e}")))?;
