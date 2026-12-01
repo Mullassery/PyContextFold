@@ -7,11 +7,13 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 - Comparative evidence-retention benchmark vs Repomix 0.5.0 and LLMLingua 0.2.2
   (local gpt2 proxy) on a pinned five-file corpus: `benches/comparative/`.
   Measured results: `benches/comparative/results/2026-12-01.json`.
+- Answer-quality retention judge using a local `Qwen/Qwen2.5-0.5B-Instruct`
+  proxy (dev-only script, not a library feature):
+  `benches/comparative/results/2026-12-01-quality.json`.
 
 ## Blocked / failed
-- Answer-quality retention judge vs LLMLingua/Repomix. Requires an external
-  model/provider; repo policy excludes inference/routing features. The
-  evidence-retention prerequisite is now published.
+- None currently. Validation of the published proxy judge with a human or
+  frontier model, and a larger corpus, remains deferred.
 
 ## Rejected / deferred
 - Model inference/routing.

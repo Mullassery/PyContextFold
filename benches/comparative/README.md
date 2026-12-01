@@ -1,10 +1,10 @@
-# Comparative evidence-retention study (2026-12-01)
+# Comparative retention study (2026-12-01)
 
 This directory contains a **pinned, reproducible comparison** of PyContextFold,
-Repomix and LLMLingua on the same five-file corpus. It measures
-**evidence retention** — are the facts needed to answer a question still
-present after transformation? It does **not** measure LLM answer quality;
-no model judge was run, and the repo's policy excludes inference features.
+Repomix and LLMLingua on the same five-file corpus. It measures both
+**evidence retention** (are the facts still present?) and **answer-quality
+retention** (can a local instruct model still answer pinned questions?).
+The judge is a dev-only script; no inference feature was added to the library.
 
 ## Protocol
 
@@ -50,6 +50,29 @@ dropped 3 spans from `service.py`. PyContextFold with mapped profiles kept all
 kept all 19 spans but did not deduplicate logs, which is expected: log
 collapsing is a property of the `logs` profile.
 
+## Answer-quality retention (local judge)
+
+`judge.py` feeds each tool's bundle to `Qwen/Qwen2.5-0.5B-Instruct` on CPU and
+scores five pinned questions against short reference answers.
+
+- `fact_recall`: fraction of reference fact tokens present in the answer.
+- `token_f1`: lexical F1 against the reference answer.
+
+Full data: `results/2026-12-01-quality.json`.
+
+| Variant | Mean fact recall | Mean token F1 |
+|---|---:|---:|
+| raw baseline | 0.920 | 0.354 |
+| PyContextFold (`safe`) | 0.920 | 0.359 |
+| PyContextFold (mapped profiles) | 0.920 | 0.465 |
+| Repomix (default) | 0.920 | 0.401 |
+| Repomix (`--compress`) | 0.920 | 0.440 |
+| LLMLingua 0.5 (gpt2) | 0.500 | 0.215 |
+
+LLMLingua's answers included `UNKNOWN` for the log and database questions;
+the other variants answered all five. The mapped PyContextFold variant had
+the highest token F1 while also being the smallest bundle (720 tokens).
+
 ## Interpretation limits
 
 - This is a **small, feature-dense corpus**; percentages are not general
@@ -63,8 +86,9 @@ collapsing is a property of the `logs` profile.
   compression ratio for file contents alone.
 - LLMLingua uses a local `gpt2` proxy, not the model its authors recommend.
   Results are specific to that compressor and `rate=0.5`.
-- No answer-accuracy judge was used. "Answer-quality retention" remains an
-  open item; this study is the evidence-retention prerequisite for it.
+- The answer judge is **Qwen/Qwen2.5-0.5B-Instruct on CPU**, not a human or a
+  frontier model. Five pinned questions are too few for a general quality
+  claim. See `results/2026-12-01-quality.json` for every generated answer.
 
 ## Reproduce
 
@@ -74,9 +98,14 @@ python3.12 -m venv /tmp/pcf-compare
 cd /path/to/PyContextFold
 PYTHONPATH=src PATH="/tmp/pcf-compare/bin:$PATH" \
   /tmp/pcf-compare/bin/python benches/comparative/run.py \
-  --out benches/comparative/results/2026-12-01.json
+  --out benches/comparative/results/2026-12-01.json \
+  --dump-outputs /tmp/pcf-compare/outputs
+PYTHONPATH=src /tmp/pcf-compare/bin/python benches/comparative/judge.py \
+  --outputs /tmp/pcf-compare/outputs \
+  --out benches/comparative/results/2026-12-01-quality.json
 ```
 
-No project runtime dependency was added. With the optional tools absent, the
-script records them as `unavailable` and still reports PyContextFold and the
-baseline.
+No project runtime dependency was added. With the optional tools absent,
+`run.py` records them as `unavailable` and still reports PyContextFold and the
+baseline. `judge.py` downloads the small instruct model on first use and is
+never imported by the library.

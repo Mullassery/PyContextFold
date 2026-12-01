@@ -2,6 +2,33 @@
   "corpus": "benches/comparative/corpus",
   "version": "1",
   "description": "Pinned evidence spans for the comparative evidence-retention study. Spans are literal substrings checked against each tool's output.",
+  "questions": [
+    {
+      "id": "tax-error",
+      "question": "What is the tax rate and the error code defined in service.py?",
+      "reference": "0.08 503"
+    },
+    {
+      "id": "rollback",
+      "question": "What is the exact rollback command for the checkout API?",
+      "reference": "kubectl rollout undo deployment/api"
+    },
+    {
+      "id": "upstream-error",
+      "question": "Which error appears in the logs and what is the final log line?",
+      "reference": "503 upstream timeout shutdown complete"
+    },
+    {
+      "id": "database",
+      "question": "What database host and port are configured?",
+      "reference": "db.internal 5432"
+    },
+    {
+      "id": "image",
+      "question": "Which container image and replica count are deployed?",
+      "reference": "api:v2.4.1 3"
+    }
+  ],
   "documents": {
     "service.py": {
       "must_preserve": [

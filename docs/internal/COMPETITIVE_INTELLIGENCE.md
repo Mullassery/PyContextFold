@@ -102,11 +102,12 @@ returns unsupported files unchanged rather than guessing at them.
    distribution gap. Integrate a hardened fetcher (or reuse MudFish/gitingest)
    rather than writing clone, auth, and SSRF handling here.
 
-3. **Answer-quality evidence is still missing.** The offline harness is synthetic
-   and self-referential. A pinned, reproducible comparison against Repomix 0.5.0
-   and LLMLingua 0.2.2 now exists in `benches/comparative/` (evidence retention,
-   token reduction, noise retention), but no LLM answer judge was run; that
-   remains the validation gap.
+3. **Answer-quality evidence is still proxy-grade.** The offline harness is
+   synthetic and self-referential. A pinned, reproducible comparison against
+   Repomix 0.5.0 and LLMLingua 0.2.2 now exists in `benches/comparative/`
+   (evidence retention, token reduction, noise retention, plus a local 0.5B
+   answer judge). Validation with a larger corpus and a human/frontier judge
+   remains the gap.
 
 4. **Exact token budgets need optional tokenizer adapters.** Model-specific
    budgets require `[tiktoken]`, `[hf]`, or a caller-supplied tokenizer; a plain

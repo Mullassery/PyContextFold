@@ -247,9 +247,10 @@ and determinism. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ## Known issues and deferred work
 
 **Blocked / failed:**
-- Answer-quality retention study vs LLMLingua/Repomix (needs an external model
-  judge). Evidence retention is measured and published in
-  [`benches/comparative/`](benches/comparative/README.md).
+- None currently. Comparative evidence and answer-quality retention vs
+  Repomix/LLMLingua are published in
+  [`benches/comparative/`](benches/comparative/README.md) using a local judge.
+  Validation with a human/frontier-model judge and a larger corpus is deferred.
 
 **Rejected / deferred:**
 - Model inference/routing.

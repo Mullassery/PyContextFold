@@ -182,6 +182,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--rate", type=float, default=0.5)
     parser.add_argument("--skip-slow", action="store_true")
+    parser.add_argument("--dump-outputs", type=Path)
     args = parser.parse_args()
 
     truth_doc = json.loads((args.corpus / "ground_truth.json").read_text())
@@ -247,6 +248,9 @@ def main() -> None:
                 output = run_llmlingua(files, value[1])
             else:
                 output = value
+            if args.dump_outputs:
+                args.dump_outputs.mkdir(parents=True, exist_ok=True)
+                (args.dump_outputs / f"{name}.txt").write_text(output, encoding="utf-8")
             report["variants"][name] = {
                 "status": "ok",
                 **score_output(output, raw, truth, in_tokens, encoding),
