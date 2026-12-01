@@ -1,0 +1,14 @@
+{
+  "database": {
+    "host": "db.internal",
+    "port": 5432
+  },
+  "feature_flags": {
+    "beta_search": true,
+    "legacy_export": false
+  },
+  "limits": {
+    "max_items": 100,
+    "timeout_seconds": 30
+  }
+}

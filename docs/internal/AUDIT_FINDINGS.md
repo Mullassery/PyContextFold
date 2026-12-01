@@ -20,7 +20,7 @@ Structure-aware context optimization for LLM consumption: deterministic folding 
 
 ## Verified gaps and user-facing risks
 
-- No published benchmark against LLMLingua/Repomix; quality retention unproven; macOS arm64 wheel only.
+- No published answer-quality judge against LLMLingua/Repomix; evidence-retention comparison published 2026-12-01 in `benches/comparative/`; macOS arm64 wheel only.
 - Very young; few integrations.
 
 ## Direct competitors
@@ -29,7 +29,7 @@ Structure-aware context optimization for LLM consumption: deterministic folding 
 
 ## Ranked next actions
 
-- P1: benchmark vs LLMLingua/Repomix with answer-quality retention (M).
+- P1: publish an answer-quality retention judge vs LLMLingua/Repomix, building on the evidence-retention results in `benches/comparative/` (M).
 - P2: LangChain/LlamaIndex adapters (M).
 
 ## Do not build

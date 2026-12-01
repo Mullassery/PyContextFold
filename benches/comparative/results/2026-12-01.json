@@ -1,0 +1,156 @@
+{
+  "study": "comparative-evidence-retention",
+  "corpus_version": "1",
+  "corpus_sha256": "e213e83685f69341d11d68aa124c6eeae8397e11f4dc92e5802d7e6295a13ef6",
+  "tokenizer": "tiktoken:gpt-4o",
+  "tool_versions": {
+    "pycontextfold": "0.1.3",
+    "tiktoken": "0.14.0",
+    "llmlingua": "0.2.2",
+    "torch": "2.15.0",
+    "repomix": "0.5.0"
+  },
+  "rate": 0.5,
+  "variants": {
+    "raw-baseline": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 19,
+      "preserve_recall": 1.0,
+      "drop_total": 2,
+      "drop_retention": 1.0,
+      "missing_spans": [],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "tokens_in": 804,
+      "tokens_out": 804,
+      "reduction": 0.0,
+      "evidence_score": 0.0
+    },
+    "pycontextfold-safe": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 19,
+      "preserve_recall": 1.0,
+      "drop_total": 2,
+      "drop_retention": 1.0,
+      "missing_spans": [],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "tokens_in": 804,
+      "tokens_out": 791,
+      "reduction": 0.0162,
+      "evidence_score": 0.0
+    },
+    "pycontextfold-mapped": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 19,
+      "preserve_recall": 1.0,
+      "drop_total": 2,
+      "drop_retention": 0.3667,
+      "missing_spans": [],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 2,
+        "INFO health ok": 1
+      },
+      "tokens_in": 804,
+      "tokens_out": 720,
+      "reduction": 0.1045,
+      "evidence_score": 0.6333
+    },
+    "repomix-default": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 19,
+      "preserve_recall": 1.0,
+      "drop_total": 2,
+      "drop_retention": 1.0,
+      "missing_spans": [],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "tokens_in": 804,
+      "tokens_out": 995,
+      "reduction": -0.2376,
+      "evidence_score": 0.0
+    },
+    "repomix-compress": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 16,
+      "preserve_recall": 0.8421,
+      "drop_total": 2,
+      "drop_retention": 1.0,
+      "missing_spans": [
+        "raise ValueError(\"invalid discount\")",
+        "return subtotal * (1 + TAX_RATE) - discount",
+        "ord-1042"
+      ],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "tokens_in": 804,
+      "tokens_out": 825,
+      "reduction": -0.0261,
+      "evidence_score": -0.1579
+    },
+    "llmlingua-0.5": {
+      "status": "ok",
+      "preserve_total": 19,
+      "preserve_kept": 10,
+      "preserve_recall": 0.5263,
+      "drop_total": 2,
+      "drop_retention": 0.8333,
+      "missing_spans": [
+        "TAX_RATE = 0.08",
+        "ERROR_CODE = 503",
+        "def calculate_total(items, discount=0.0):",
+        "raise ValueError(\"invalid discount\")",
+        "return subtotal * (1 + TAX_RATE) - discount",
+        "db.internal",
+        "5432",
+        "beta_search",
+        "max_items"
+      ],
+      "drop_counts_before": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 3
+      },
+      "drop_counts_after": {
+        "DEBUG heartbeat ok": 5,
+        "INFO health ok": 2
+      },
+      "tokens_in": 804,
+      "tokens_out": 565,
+      "reduction": 0.2973,
+      "evidence_score": -0.307
+    }
+  }
+}

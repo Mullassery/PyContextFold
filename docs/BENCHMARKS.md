@@ -1,5 +1,9 @@
 # Benchmarks
 
+For the pinned comparison against Repomix and LLMLingua, see
+[`benches/comparative/README.md`](../benches/comparative/README.md). It measures
+evidence retention, not LLM answer quality.
+
 All numbers here are **reproducible** and **machine-dependent**. The reduction
 ratios are stable (they are deterministic functions of the fixtures and
 profiles); the timings are indicative only.

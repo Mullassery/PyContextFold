@@ -1,0 +1,14 @@
+2026-01-01T00:00:00Z INFO starting checkout api
+2026-01-01T00:00:01Z DEBUG heartbeat ok
+2026-01-01T00:00:02Z DEBUG heartbeat ok
+2026-01-01T00:00:03Z DEBUG heartbeat ok
+2026-01-01T00:00:04Z INFO health ok
+2026-01-01T00:00:05Z INFO health ok
+2026-01-01T00:00:06Z INFO health ok
+2026-01-01T00:00:07Z ERROR 503 upstream timeout
+2026-01-01T00:00:08Z ERROR 503 upstream timeout
+2026-01-01T00:00:09Z INFO retry scheduled
+2026-01-01T00:00:10Z DEBUG heartbeat ok
+2026-01-01T00:00:11Z DEBUG heartbeat ok
+2026-01-01T00:00:12Z INFO retry succeeded
+2026-01-01T00:00:13Z INFO shutdown complete

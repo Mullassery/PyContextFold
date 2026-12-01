@@ -1,0 +1,54 @@
+{
+  "corpus": "benches/comparative/corpus",
+  "version": "1",
+  "description": "Pinned evidence spans for the comparative evidence-retention study. Spans are literal substrings checked against each tool's output.",
+  "documents": {
+    "service.py": {
+      "must_preserve": [
+        "TAX_RATE = 0.08",
+        "ERROR_CODE = 503",
+        "def calculate_total(items, discount=0.0):",
+        "raise ValueError(\"invalid discount\")",
+        "return subtotal * (1 + TAX_RATE) - discount",
+        "ord-1042"
+      ],
+      "must_drop": []
+    },
+    "runbook.md": {
+      "must_preserve": [
+        "ROLLBACK COMMAND: kubectl rollout undo deployment/api",
+        "error rate returns below 1%",
+        "kubectl get deploy api"
+      ],
+      "must_drop": []
+    },
+    "events.log": {
+      "must_preserve": [
+        "ERROR 503 upstream timeout",
+        "INFO retry succeeded",
+        "INFO shutdown complete"
+      ],
+      "must_drop": [
+        "DEBUG heartbeat ok",
+        "INFO health ok"
+      ]
+    },
+    "config.json": {
+      "must_preserve": [
+        "db.internal",
+        "5432",
+        "beta_search",
+        "max_items"
+      ],
+      "must_drop": []
+    },
+    "deploy.yaml": {
+      "must_preserve": [
+        "image: api:v2.4.1",
+        "replicas: 3",
+        "FEATURE_BETA_SEARCH"
+      ],
+      "must_drop": []
+    }
+  }
+}
