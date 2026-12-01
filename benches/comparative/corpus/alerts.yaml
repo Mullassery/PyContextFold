@@ -1,0 +1,5 @@
+alerts:
+  channel: "#checkout-alerts"
+  retry_limit: 3
+  backoff_seconds: 2
+  owner: checkout-platform

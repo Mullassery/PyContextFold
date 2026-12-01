@@ -21,6 +21,8 @@ from pycontextfold.repo import TEXT_SUFFIXES
 SUFFIX_PROFILES = {
     ".md": "documentation",
     ".log": "logs",
+    ".yaml": "config",
+    ".yml": "config",
 }
 
 TOOL_ERRORS = (

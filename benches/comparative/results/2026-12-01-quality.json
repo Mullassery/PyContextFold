@@ -1,9 +1,9 @@
 {
   "study": "comparative-answer-quality",
-  "corpus_version": "1",
-  "corpus_sha256": "e213e83685f69341d11d68aa124c6eeae8397e11f4dc92e5802d7e6295a13ef6",
+  "corpus_version": "2",
+  "corpus_sha256": "7f924858eaaf37f617aac29e61ef3ddf332df8c1db67253c749f537ab42336f9",
   "tool_versions": {
-    "judge": "Qwen/Qwen2.5-0.5B-Instruct",
+    "judge": "Qwen/Qwen2.5-3B-Instruct",
     "transformers": "5.24.1",
     "torch": "2.15.0",
     "tiktoken": "0.14.0"
@@ -14,7 +14,12 @@
     "rollback",
     "upstream-error",
     "database",
-    "image"
+    "image",
+    "alerts",
+    "owner",
+    "timeout",
+    "statuses",
+    "verify"
   ],
   "variants": {
     "llmlingua-0.5": {
@@ -24,9 +29,9 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate is 0%, and the error code is 503 upstream timeout.",
-          "fact_recall": 0.5,
-          "token_f1": 0.1333
+          "generated": "UNKNOWN",
+          "fact_recall": 0.0,
+          "token_f1": 0.0
         },
         {
           "id": "rollback",
@@ -40,9 +45,9 @@
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "UNKNOWN",
-          "fact_recall": 0.0,
-          "token_f1": 0.0
+          "generated": "The logs show an error of \"503 upstream timeout\". The final log line is \"2026-01-01T00:00:13Z INFO shutdown complete\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.4
         },
         {
           "id": "database",
@@ -56,13 +61,53 @@
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The deployment YAML file specifies a single container named `api`, which has an image of `api:v2.4.1`. The replica count for this deployment is set to 3.",
+          "generated": "The container image deployed is \"api:v2.4.1\" and the replica count is 3.",
           "fact_recall": 1.0,
-          "token_f1": 0.1429
+          "token_f1": 0.2857
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is \"#checkout-alerts\", the retry limit is 3, and the backoff seconds is 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.381
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API is owned by the \"checkout-platform\" team based on the \"alerts.yaml\" file which specifies the owner as \"checkout-platform\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.1667
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "UNKNOWN",
+          "fact_recall": 0.0,
+          "token_f1": 0.0
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "UNKNOWN",
+          "fact_recall": 0.0,
+          "token_f1": 0.0
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command that verifies the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1% for the rollback to be considered successful.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3333
         }
       ],
-      "mean_fact_recall": 0.5,
-      "mean_token_f1": 0.2152
+      "mean_fact_recall": 0.6,
+      "mean_token_f1": 0.2367
     },
     "pycontextfold-mapped": {
       "status": "ok",
@@ -71,9 +116,9 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate is 0.08 and the error code is 503.",
+          "generated": "The tax rate defined in service.py is 0.08 and the error code is 503.",
           "fact_recall": 1.0,
-          "token_f1": 0.3077
+          "token_f1": 0.25
         },
         {
           "id": "rollback",
@@ -87,29 +132,69 @@
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "ERROR 503 upstream timeout",
-          "fact_recall": 0.6,
-          "token_f1": 0.6667
+          "generated": "The logs show an error of type \"ERROR 503 upstream timeout\". The final log line is \"INFO shutdown complete\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.4167
         },
         {
           "id": "database",
           "question": "What database host and port are configured?",
           "reference": "db.internal 5432",
-          "generated": "The database host and port are configured as {\"database\":{\"host\":\"db.internal\",\"port\":5432}}.",
+          "generated": "The database host is \"db.internal\" and the port is 5432.",
           "fact_recall": 1.0,
-          "token_f1": 0.2667
+          "token_f1": 0.3333
         },
         {
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The container image deployed is `api:v2.4.1`, and its replica count is 3.",
+          "generated": "The container image deployed is `api:v2.4.1` and the replica count is 3. These details can be found in the `deploy.yaml` file under the `containers` section.",
           "fact_recall": 1.0,
-          "token_f1": 0.2857
+          "token_f1": 0.1481
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is \"#checkout-alerts\", the retry limit is 3, and the backoff seconds is 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.381
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API is owned by the \"checkout-platform\" team based on the \"owner\" field in the `deploy.yaml` file.",
+          "fact_recall": 1.0,
+          "token_f1": 0.1905
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "The request timeout configured in config.json is 30 seconds.",
+          "fact_recall": 1.0,
+          "token_f1": 0.2
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "The valid statuses in service.py are \"paid\" and \"pending\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.3636
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command that verifies the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1% for the rollback to be considered successful.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3333
         }
       ],
-      "mean_fact_recall": 0.92,
-      "mean_token_f1": 0.4654
+      "mean_fact_recall": 1.0,
+      "mean_token_f1": 0.3417
     },
     "pycontextfold-safe": {
       "status": "ok",
@@ -118,9 +203,9 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate is 0.08 and the error code is 503.",
+          "generated": "Tax rate is 0.08 and error code is 503.",
           "fact_recall": 1.0,
-          "token_f1": 0.3077
+          "token_f1": 0.3636
         },
         {
           "id": "rollback",
@@ -134,29 +219,69 @@
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "The error 503 upstream timeout appears in the logs and the final log line is:\n\n```\nINFO health ok\n```\n\nThis indicates a timeout issue during the health check phase of the API.",
-          "fact_recall": 0.6,
-          "token_f1": 0.1667
+          "generated": "The error that appears in the logs is a 503 upstream timeout. The final log line is \"INFO shutdown complete\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.4
         },
         {
           "id": "database",
           "question": "What database host and port are configured?",
           "reference": "db.internal 5432",
-          "generated": "The database host and port are configured as follows:\n\nDatabase Host: db.internal\nDatabase Port: 5432",
+          "generated": "The database host is \"db.internal\" and the port is 5432.",
           "fact_recall": 1.0,
-          "token_f1": 0.2353
+          "token_f1": 0.3333
         },
         {
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The container image deployed is `api:v2.4.1`, and its replica count is 3.",
+          "generated": "The container image deployed is `api:v2.4.1` and the replica count is 3.",
           "fact_recall": 1.0,
           "token_f1": 0.2857
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is \"#checkout-alerts\", the retry limit is 3, and the backoff seconds is 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.381
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API is owned by the \"checkout-platform\" team based on the \"owner\" field in the \"deploy.yaml\" file.",
+          "fact_recall": 1.0,
+          "token_f1": 0.1905
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "The request timeout configured in config.json is 30 seconds.",
+          "fact_recall": 1.0,
+          "token_f1": 0.2
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "VALID_STATUSES: (\"paid\", \"pending\")",
+          "fact_recall": 1.0,
+          "token_f1": 0.8
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command to verify the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1%.",
+          "fact_recall": 1.0,
+          "token_f1": 0.4348
         }
       ],
-      "mean_fact_recall": 0.92,
-      "mean_token_f1": 0.3591
+      "mean_fact_recall": 1.0,
+      "mean_token_f1": 0.4189
     },
     "raw-baseline": {
       "status": "ok",
@@ -165,9 +290,9 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate is 0.08 and the error code is 503.",
+          "generated": "Tax rate is 0.08 and error code is 503.",
           "fact_recall": 1.0,
-          "token_f1": 0.3077
+          "token_f1": 0.3636
         },
         {
           "id": "rollback",
@@ -181,29 +306,69 @@
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "The error \"ERROR 503 upstream timeout\" appears in the logs and the final log line is:\n\n```\nINFO retry scheduled\n```\n\nThis indicates that there was an issue with the upstream server, causing a 503 error during the retry process.",
-          "fact_recall": 0.6,
-          "token_f1": 0.1395
+          "generated": "The error that appears in the logs is a 503 upstream timeout. The final log line is \"INFO shutdown complete\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.4
         },
         {
           "id": "database",
           "question": "What database host and port are configured?",
           "reference": "db.internal 5432",
-          "generated": "The database host and port are configured as follows:\n\n- Database host: db.internal\n- Database port: 5432",
+          "generated": "The database host is \"db.internal\" and the port is 5432.",
           "fact_recall": 1.0,
-          "token_f1": 0.2353
+          "token_f1": 0.3333
         },
         {
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The container image deployed is `api:v2.4.1`, and the replica count is 3.",
+          "generated": "The container image deployed is `api:v2.4.1` and the replica count is 3.",
           "fact_recall": 1.0,
           "token_f1": 0.2857
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is \"#checkout-alerts\", the retry limit is 3, and the backoff seconds is 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.381
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API's ownership is indicated as \"checkout-platform\" in the `alerts.yaml` file under the `owner` field.",
+          "fact_recall": 1.0,
+          "token_f1": 0.2
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "The request timeout configured in config.json is 30 seconds.",
+          "fact_recall": 1.0,
+          "token_f1": 0.2
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "VALID_STATUSES: (\"paid\", \"pending\")",
+          "fact_recall": 1.0,
+          "token_f1": 0.8
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command that verifies the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1% for the rollback to be considered successful.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3333
         }
       ],
-      "mean_fact_recall": 0.92,
-      "mean_token_f1": 0.3536
+      "mean_fact_recall": 1.0,
+      "mean_token_f1": 0.4097
     },
     "repomix-compress": {
       "status": "ok",
@@ -212,9 +377,9 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate is 0.08 and the error code is 503.",
+          "generated": "The tax rate is defined as 0.08 and the error code is defined as 503.",
           "fact_recall": 1.0,
-          "token_f1": 0.3077
+          "token_f1": 0.2353
         },
         {
           "id": "rollback",
@@ -228,29 +393,69 @@
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "ERROR 503 upstream timeout",
+          "generated": "The logs show an error of type 503 upstream timeout. The final log line is \"INFO retry succeeded\".",
           "fact_recall": 0.6,
-          "token_f1": 0.6667
+          "token_f1": 0.2609
         },
         {
           "id": "database",
           "question": "What database host and port are configured?",
           "reference": "db.internal 5432",
-          "generated": "The database configuration file (`config.json`) specifies the following details for the database:\n\n- **Host**: `db.internal`\n- **Port**: `5432`\n\nSo the database server is running at `db.internal` on port `5432`.",
+          "generated": "The database host is \"db.internal\" and the port is 5432.",
           "fact_recall": 1.0,
-          "token_f1": 0.1379
+          "token_f1": 0.3333
         },
         {
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The container image deployed is `api:v2.4.1`, and its replica count is 3.",
+          "generated": "The container image deployed is api:v2.4.1 and the replica count is 3.",
           "fact_recall": 1.0,
           "token_f1": 0.2857
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is \"#checkout-alerts\", the retry limit is 3, and the backoff seconds are 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.381
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API is owned by the \"checkout-platform\" team based on the provided alerts.yaml file content.",
+          "fact_recall": 1.0,
+          "token_f1": 0.2105
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "The maximum request timeout configured in config.json is 30 seconds.",
+          "fact_recall": 1.0,
+          "token_f1": 0.1818
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "The valid statuses in service.py are \"paid\" and \"pending\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.3636
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command to verify the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1%.",
+          "fact_recall": 1.0,
+          "token_f1": 0.4348
         }
       ],
-      "mean_fact_recall": 0.92,
-      "mean_token_f1": 0.4396
+      "mean_fact_recall": 0.96,
+      "mean_token_f1": 0.3487
     },
     "repomix-default": {
       "status": "ok",
@@ -259,31 +464,31 @@
           "id": "tax-error",
           "question": "What is the tax rate and the error code defined in service.py?",
           "reference": "0.08 503",
-          "generated": "The tax rate defined in service.py is 0.08, and the error code is 503.",
+          "generated": "The tax rate is defined as 0.08 and the error code is defined as 503.",
           "fact_recall": 1.0,
-          "token_f1": 0.25
+          "token_f1": 0.2353
         },
         {
           "id": "rollback",
           "question": "What is the exact rollback command for the checkout API?",
           "reference": "kubectl rollout undo deployment/api",
-          "generated": "The exact rollback command for the checkout API is: kubectl rollout undo deployment/api",
+          "generated": "ROLLBACK COMMAND: kubectl rollout undo deployment/api",
           "fact_recall": 1.0,
-          "token_f1": 0.4706
+          "token_f1": 0.8
         },
         {
           "id": "upstream-error",
           "question": "Which error appears in the logs and what is the final log line?",
           "reference": "503 upstream timeout shutdown complete",
-          "generated": "ERROR 503 upstream timeout",
-          "fact_recall": 0.6,
-          "token_f1": 0.6667
+          "generated": "The logs show an error of \"503 upstream timeout\". The final log line is \"INFO shutdown complete\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.4545
         },
         {
           "id": "database",
           "question": "What database host and port are configured?",
           "reference": "db.internal 5432",
-          "generated": "The database configuration is as follows:\n\n- Host: db.internal\n- Port: 5432",
+          "generated": "The database host is \"db.internal\" and the port is 5432.",
           "fact_recall": 1.0,
           "token_f1": 0.3333
         },
@@ -291,13 +496,53 @@
           "id": "image",
           "question": "Which container image and replica count are deployed?",
           "reference": "api:v2.4.1 3",
-          "generated": "The container image deployed is `api:v2.4.1`, and its replica count is 3.",
+          "generated": "The container image deployed is api:v2.4.1 with 3 replicas.",
           "fact_recall": 1.0,
-          "token_f1": 0.2857
+          "token_f1": 0.3636
+        },
+        {
+          "id": "alerts",
+          "question": "What alert channel, retry limit, and backoff seconds are configured?",
+          "reference": "#checkout-alerts 3 2",
+          "generated": "The alert channel is configured to \"#checkout-alerts\", the retry limit is 3, and the backoff seconds are 2.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3478
+        },
+        {
+          "id": "owner",
+          "question": "Which team owns the checkout API?",
+          "reference": "checkout-platform",
+          "generated": "The checkout API is owned by the \"checkout-platform\" team.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3333
+        },
+        {
+          "id": "timeout",
+          "question": "What request timeout is configured in config.json?",
+          "reference": "30",
+          "generated": "The maximum request timeout configured in config.json is 30 seconds, as indicated by the \"timeout_seconds\": 30 key-value pair.",
+          "fact_recall": 1.0,
+          "token_f1": 0.1
+        },
+        {
+          "id": "statuses",
+          "question": "Which statuses are valid in service.py?",
+          "reference": "paid pending",
+          "generated": "The valid statuses in service.py are \"paid\" and \"pending\".",
+          "fact_recall": 1.0,
+          "token_f1": 0.3636
+        },
+        {
+          "id": "verify",
+          "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+          "reference": "kubectl rollout status deployment/api 1%",
+          "generated": "The command to verify the rollback is `kubectl rollout status deployment/api`. The error-rate must return below 1% for the rollback to be considered successful.",
+          "fact_recall": 1.0,
+          "token_f1": 0.3333
         }
       ],
-      "mean_fact_recall": 0.92,
-      "mean_token_f1": 0.4013
+      "mean_fact_recall": 1.0,
+      "mean_token_f1": 0.3665
     }
   }
 }

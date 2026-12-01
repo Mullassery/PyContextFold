@@ -20,7 +20,7 @@ Structure-aware context optimization for LLM consumption: deterministic folding 
 
 ## Verified gaps and user-facing risks
 
-- Answer-quality judge is a 0.5B local proxy on five pinned questions, not a human/frontier-model study; evidence-retention comparison published 2026-12-01 in `benches/comparative/`; macOS arm64 wheel only.
+- Answer-quality judge is a 3B local proxy on ten pinned questions, not a human/frontier-model study; evidence-retention comparison published 2026-12-01 in `benches/comparative/` (six-file pinned corpus); macOS arm64 wheel only.
 - Very young; few integrations.
 
 ## Direct competitors

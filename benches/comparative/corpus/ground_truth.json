@@ -1,6 +1,6 @@
 {
   "corpus": "benches/comparative/corpus",
-  "version": "1",
+  "version": "2",
   "description": "Pinned evidence spans for the comparative evidence-retention study. Spans are literal substrings checked against each tool's output.",
   "questions": [
     {
@@ -27,6 +27,31 @@
       "id": "image",
       "question": "Which container image and replica count are deployed?",
       "reference": "api:v2.4.1 3"
+    },
+    {
+      "id": "alerts",
+      "question": "What alert channel, retry limit, and backoff seconds are configured?",
+      "reference": "#checkout-alerts 3 2"
+    },
+    {
+      "id": "owner",
+      "question": "Which team owns the checkout API?",
+      "reference": "checkout-platform"
+    },
+    {
+      "id": "timeout",
+      "question": "What request timeout is configured in config.json?",
+      "reference": "30"
+    },
+    {
+      "id": "statuses",
+      "question": "Which statuses are valid in service.py?",
+      "reference": "paid pending"
+    },
+    {
+      "id": "verify",
+      "question": "Which command verifies the rollback and what error-rate threshold must be met?",
+      "reference": "kubectl rollout status deployment/api 1%"
     }
   ],
   "documents": {
@@ -74,6 +99,15 @@
         "image: api:v2.4.1",
         "replicas: 3",
         "FEATURE_BETA_SEARCH"
+      ],
+      "must_drop": []
+    },
+    "alerts.yaml": {
+      "must_preserve": [
+        "channel: \"#checkout-alerts\"",
+        "retry_limit: 3",
+        "backoff_seconds: 2",
+        "owner: checkout-platform"
       ],
       "must_drop": []
     }

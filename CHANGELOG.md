@@ -18,8 +18,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`benches/comparative/`**: pinned evidence-retention and answer-quality
   study vs Repomix 0.5.0 and LLMLingua 0.2.2 (gpt2 proxy), with run/judge
-  scripts, five pinned questions, a local Qwen 0.5B judge, and measured JSON
-  results. Validation with a human/frontier judge remains pending.
+  scripts, ten pinned questions, a local Qwen 3B judge, and measured JSON
+  results. Validation with a human/frontier judge and larger corpus remains pending.
 - **`pycontextfold.bench`**: an offline-first benchmarking foundation.
   - Immutable, JSON-round-trippable models (`Document`, `GroundTruth`,
     `Dataset`, `ExperimentConfig`, `MetricResult`, `OptimizationResult`).

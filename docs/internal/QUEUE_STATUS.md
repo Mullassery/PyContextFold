@@ -5,10 +5,10 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 ## Shipped
 - tiktoken/Hugging Face tokenizer adapters and deterministic repository packing (`pack_repository`).
 - Comparative evidence-retention benchmark vs Repomix 0.5.0 and LLMLingua 0.2.2
-  (local gpt2 proxy) on a pinned five-file corpus: `benches/comparative/`.
+  (local gpt2 proxy) on a pinned six-file corpus: `benches/comparative/`.
   Measured results: `benches/comparative/results/2026-12-01.json`.
-- Answer-quality retention judge using a local `Qwen/Qwen2.5-0.5B-Instruct`
-  proxy (dev-only script, not a library feature):
+- Answer-quality retention judge using a local `Qwen/Qwen2.5-3B-Instruct`
+  proxy (dev-only script, not a library feature), ten pinned questions:
   `benches/comparative/results/2026-12-01-quality.json`.
 
 ## Blocked / failed

@@ -1,7 +1,7 @@
 {
   "study": "comparative-evidence-retention",
-  "corpus_version": "1",
-  "corpus_sha256": "e213e83685f69341d11d68aa124c6eeae8397e11f4dc92e5802d7e6295a13ef6",
+  "corpus_version": "2",
+  "corpus_sha256": "7f924858eaaf37f617aac29e61ef3ddf332df8c1db67253c749f537ab42336f9",
   "tokenizer": "tiktoken:gpt-4o",
   "tool_versions": {
     "pycontextfold": "0.1.3",
@@ -14,8 +14,8 @@
   "variants": {
     "raw-baseline": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 19,
+      "preserve_total": 23,
+      "preserve_kept": 23,
       "preserve_recall": 1.0,
       "drop_total": 2,
       "drop_retention": 1.0,
@@ -28,15 +28,15 @@
         "DEBUG heartbeat ok": 5,
         "INFO health ok": 3
       },
-      "tokens_in": 804,
-      "tokens_out": 804,
+      "tokens_in": 843,
+      "tokens_out": 843,
       "reduction": 0.0,
       "evidence_score": 0.0
     },
     "pycontextfold-safe": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 19,
+      "preserve_total": 23,
+      "preserve_kept": 23,
       "preserve_recall": 1.0,
       "drop_total": 2,
       "drop_retention": 1.0,
@@ -49,15 +49,15 @@
         "DEBUG heartbeat ok": 5,
         "INFO health ok": 3
       },
-      "tokens_in": 804,
-      "tokens_out": 791,
-      "reduction": 0.0162,
+      "tokens_in": 843,
+      "tokens_out": 833,
+      "reduction": 0.0119,
       "evidence_score": 0.0
     },
     "pycontextfold-mapped": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 19,
+      "preserve_total": 23,
+      "preserve_kept": 23,
       "preserve_recall": 1.0,
       "drop_total": 2,
       "drop_retention": 0.3667,
@@ -70,15 +70,15 @@
         "DEBUG heartbeat ok": 2,
         "INFO health ok": 1
       },
-      "tokens_in": 804,
-      "tokens_out": 720,
-      "reduction": 0.1045,
+      "tokens_in": 843,
+      "tokens_out": 759,
+      "reduction": 0.0996,
       "evidence_score": 0.6333
     },
     "repomix-default": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 19,
+      "preserve_total": 23,
+      "preserve_kept": 23,
       "preserve_recall": 1.0,
       "drop_total": 2,
       "drop_retention": 1.0,
@@ -91,16 +91,16 @@
         "DEBUG heartbeat ok": 5,
         "INFO health ok": 3
       },
-      "tokens_in": 804,
-      "tokens_out": 995,
-      "reduction": -0.2376,
+      "tokens_in": 843,
+      "tokens_out": 1035,
+      "reduction": -0.2278,
       "evidence_score": 0.0
     },
     "repomix-compress": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 16,
-      "preserve_recall": 0.8421,
+      "preserve_total": 23,
+      "preserve_kept": 20,
+      "preserve_recall": 0.8696,
       "drop_total": 2,
       "drop_retention": 1.0,
       "missing_spans": [
@@ -116,16 +116,16 @@
         "DEBUG heartbeat ok": 5,
         "INFO health ok": 3
       },
-      "tokens_in": 804,
-      "tokens_out": 825,
+      "tokens_in": 843,
+      "tokens_out": 865,
       "reduction": -0.0261,
-      "evidence_score": -0.1579
+      "evidence_score": -0.1304
     },
     "llmlingua-0.5": {
       "status": "ok",
-      "preserve_total": 19,
-      "preserve_kept": 10,
-      "preserve_recall": 0.5263,
+      "preserve_total": 23,
+      "preserve_kept": 14,
+      "preserve_recall": 0.6087,
       "drop_total": 2,
       "drop_retention": 0.8333,
       "missing_spans": [
@@ -147,10 +147,10 @@
         "DEBUG heartbeat ok": 5,
         "INFO health ok": 2
       },
-      "tokens_in": 804,
-      "tokens_out": 565,
-      "reduction": 0.2973,
-      "evidence_score": -0.307
+      "tokens_in": 843,
+      "tokens_out": 604,
+      "reduction": 0.2835,
+      "evidence_score": -0.2246
     }
   }
 }
