@@ -23,8 +23,8 @@ Variants:
 
 - `pycontextfold-safe`: `pack_repository(profile="safe")`, `.log` explicitly included.
 - `pycontextfold-mapped`: per-file profiles (`logs` for `.log`,
-  `documentation` for `.md`, `config` for `.yaml`/`.yml`, `safe` otherwise),
-  assembled with the same headers.
+  `documentation` for `.md`, `safe` otherwise, including `.yaml`/`.yml`
+  config files), assembled with the same headers.
 - `repomix-default`: `repomix --style plain --stdout --no-default-patterns`.
 - `repomix-compress`: same plus `--compress --remove-comments`.
 - `llmlingua-0.5`: `PromptCompressor(model_name="gpt2", device_map="cpu")`,
