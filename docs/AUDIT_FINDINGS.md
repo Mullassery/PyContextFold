@@ -1,7 +1,7 @@
 # PyContextFold - Systems Design Audit
 
 **Audit Date:** 2026-10-26  
-**Repository Path:** /Users/georgimullassery/Desktop/Projects/PyContextFold  
+**Repository Path:** https://github.com/Mullassery/PyContextFold  
 **Type:** Read-only systems design audit  
 
 ## 1. Overview
