@@ -270,6 +270,62 @@ Full shipped/blocked/rejected detail: [`docs/internal/QUEUE_STATUS.md`](docs/int
 - [`docs/BENCH_ADAPTERS.md`](docs/BENCH_ADAPTERS.md) — real vs fake adapter coverage
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
 
+## Part of LLM Tooling & Intelligence
+
+PyContextFold is one of ten tools in the [LLM Tooling & Intelligence](https://github.com/Mullassery#llm-tooling--intelligence) family. Each tool runs on its own and owns one job. Shared contracts between them are being added; this section says plainly which connections exist today and which are planned.
+
+| Layer | Repo | Owns |
+|---|---|---|
+| Core infrastructure | [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) | Token counts, the price list, usage reconciliation |
+|  | [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager) | Routing model calls across hosted and local providers |
+|  | [OpenAnchor](https://github.com/Mullassery/OpenAnchor) | Attributing token usage and cost inside your app |
+|  | [PyStreamAI](https://github.com/Mullassery/PyStreamAI) | Serving and deploying your own models |
+| Context engineering | **PyContextFold** (this repo) | Folding content to fit a token budget, with loss labels |
+|  | [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP) | Query planning and source discovery for agents |
+|  | [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF) | Turning PDFs into token-budgeted chunks |
+| RAG intelligence | [PyVectorHound](https://github.com/Mullassery/PyVectorHound) | Why retrieval is weak |
+| Agent observability | [PyAgentHound](https://github.com/Mullassery/PyAgentHound) | Why an agent run failed |
+| Applied AI | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | Voice AI interviews on local models |
+
+### What this repo owns
+
+**Owns**
+
+- Shrinking content to fit a token budget, with every loss labelled
+- Repository packing
+- The `context-chunk.v1` record format
+
+**Does not own** (and who does)
+
+- Parsing PDFs: [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF)
+- Deciding which sources to fetch: [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP)
+- Token counting: [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc)
+- Judging retrieval quality: [PyVectorHound](https://github.com/Mullassery/PyVectorHound)
+
+**Overlaps still in the code** (to be handed to the owner)
+
+- `tokenizers.py` calls tiktoken and Hugging Face directly: to count through [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) when installed
+
+Where this repo's code still overlaps another tool's job, the owner's version is the reference and this repo will delegate to it.
+
+### Works with today
+
+- Optional benchmark adapters for all nine other family members (`pycontextfold[tokens]`, `[pdf]`, `[agents]`, `[retrieval]`, `[inference]`). Today these are the only code that imports the whole family.
+
+### Planned family integrations
+
+- Own the family's `context-chunk.v1` record (source, text, token count, tokenizer, producer, loss label, PII flags), produced by [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF), PyContextFold and [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP) and consumed by [PyVectorHound](https://github.com/Mullassery/PyVectorHound) and [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager).
+- Count tokens through [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) when installed.
+- Turn the benchmark adapters into a family CI job that runs PDF → chunk → fold → infer → usage → trace.
+
+### Privacy, PII and consent
+
+- A stateless transform: it stores nothing between runs.
+- Planned: carry the PII flags of `context-chunk.v1` through folding, so a folded chunk still says whether it held personal data.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+
+[Browse all projects →](https://github.com/Mullassery)
+
 ## License
 
 Apache-2.0.
