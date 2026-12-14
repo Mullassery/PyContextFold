@@ -321,8 +321,8 @@ Where this repo's code still overlaps another tool's job, the owner's version is
 ### Privacy, PII and consent
 
 - A stateless transform: it stores nothing between runs.
-- Planned: carry the PII flags of `context-chunk.v1` through folding, so a folded chunk still says whether it held personal data.
-- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+- Planned: carry the PII flags of `context-chunk.v1` (set with [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore)'s PII detection) through folding, so a folded chunk still says whether it held personal data.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (PII detection and redaction, records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
 
 [Browse all projects →](https://github.com/Mullassery)
 
