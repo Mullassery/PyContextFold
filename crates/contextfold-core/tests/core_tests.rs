@@ -124,6 +124,28 @@ fn json_minifies_and_is_stable() {
 }
 
 #[test]
+fn json_minify_keeps_every_token_exactly() {
+    let p = Profile::named("safe").unwrap();
+    let src = "{\n  \"z\": 12345678901234567890123,\n  \"a\": 0.1000000000000000055511151231257827,\n  \"z\": \"dup  key\",\n  \"s\": \"tab\\t and \\\" quote  \"\n}\n";
+    let out = transform_json(src, &p);
+    assert_eq!(
+        out.text,
+        "{\"z\":12345678901234567890123,\"a\":0.1000000000000000055511151231257827,\"z\":\"dup  key\",\"s\":\"tab\\t and \\\" quote  \"}"
+    );
+}
+
+#[test]
+fn json_minify_keeps_whitespace_in_protected_ranges() {
+    let mut p = Profile::named("safe").unwrap();
+    let src = "{ \"keep\" :   [ 1,  2 ], \"drop\" : [ 3 ] }";
+    let start = src.find('[').unwrap();
+    let end = src.find(']').unwrap() + 1;
+    p.preservation.protected_ranges.push(Span { start, end });
+    let out = transform_json(src, &p);
+    assert_eq!(out.text, "{\"keep\":[ 1,  2 ],\"drop\":[3]}");
+}
+
+#[test]
 fn json_invalid_is_left_alone_with_warning() {
     let p = Profile::named("safe").unwrap();
     let src = "{ not json   ";
