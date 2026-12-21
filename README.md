@@ -1,9 +1,18 @@
 # PyContextFold
 
-[![PyPI](https://img.shields.io/pypi/v/pycontextfold.svg)](https://pypi.org/project/pycontextfold/)
-[![Python versions](https://img.shields.io/pypi/pyversions/pycontextfold.svg)](https://pypi.org/project/pycontextfold/)
-[![CI](../PyContextFold/actions/workflows/tests.yml/badge.svg)](../PyContextFold/actions/workflows/tests.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/pycontextfold?logo=pypi&logoColor=white)](https://pypi.org/project/pycontextfold/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pycontextfold?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pycontextfold)
+[![Python Versions](https://img.shields.io/pypi/pyversions/pycontextfold?logo=python&logoColor=white)](https://pypi.org/project/pycontextfold/)
+[![License](https://img.shields.io/github/license/Mullassery/PyContextFold)](https://github.com/Mullassery/PyContextFold/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyContextFold/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyContextFold/actions/workflows/tests.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyContextFold?style=social)](https://github.com/Mullassery/PyContextFold/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyContextFold?style=social)](https://github.com/Mullassery/PyContextFold/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyContextFold)](https://github.com/Mullassery/PyContextFold/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyContextFold)](https://github.com/Mullassery/PyContextFold/issues)
+<!-- badges:end -->
 
 **A Python library for structure-aware context optimization for LLM consumption.**
 
