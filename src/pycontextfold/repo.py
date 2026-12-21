@@ -1,12 +1,14 @@
 """Repository packing mode: fold a whole repository into an LLM-ready bundle.
 
-Deterministic and local-first. Files are discovered with simple ignore rules,
+Deterministic and local-first. Files are discovered with gitignore(5) rules,
 folded through the same Rust profiles as single-file folding, and emitted as a
 Markdown bundle plus a machine-readable manifest with byte/token counts.
 """
 
 from __future__ import annotations
 
+import os
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -98,32 +100,147 @@ class RepoPack:
         }
 
 
-def _ignored(rel: PurePosixPath, patterns: Iterable[str]) -> bool:
-    if any(part in DEFAULT_IGNORES for part in rel.parts):
-        return True
-    text = str(rel)
-    for pattern in patterns:
-        pattern = pattern.strip()
-        if not pattern or pattern.startswith("#"):
+@dataclass(frozen=True)
+class _Rule:
+    regex: re.Pattern[str]
+    negate: bool
+    dir_only: bool
+
+
+def _glob_to_regex(glob: str) -> str:
+    """Translate one gitignore glob (no leading/trailing slash) to a regex body."""
+    out: list[str] = []
+    i, n = 0, len(glob)
+    while i < n:
+        if glob.startswith("**/", i) and (i == 0 or glob[i - 1] == "/"):
+            out.append("(?:.*/)?")
+            i += 3
+        elif glob.startswith("**", i) and i + 2 == n and (i == 0 or glob[i - 1] == "/"):
+            out.append(".*")
+            i += 2
+        elif glob[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif glob[i] == "?":
+            out.append("[^/]")
+            i += 1
+        elif glob[i] == "[":
+            # A "]" straight after "[" or "[!" is a literal member of the class.
+            first = i + 2 if glob[i + 1 : i + 2] in ("!", "^") else i + 1
+            close = glob.find("]", first + 1)
+            if close == -1:
+                out.append(re.escape("["))
+                i += 1
+                continue
+            body = glob[i + 1 : close]
+            if body[:1] == "!":
+                body = "^" + body[1:]
+            out.append("[" + body.replace("\\", "\\\\") + "]")
+            i = close + 1
+        elif glob[i] == "\\" and i + 1 < n:
+            out.append(re.escape(glob[i + 1]))
+            i += 2
+        else:
+            out.append(re.escape(glob[i]))
+            i += 1
+    return "".join(out)
+
+
+def _compile_rule(line: str, base: str) -> _Rule | None:
+    """Compile one ignore-file line declared in directory ``base`` ("" = root).
+
+    Follows gitignore(5): ``!`` re-includes, a trailing ``/`` matches
+    directories only, a ``/`` anywhere else anchors the pattern to ``base``,
+    and ``**`` spans directories.
+    """
+    line = line.rstrip("\n").rstrip("\r")
+    stripped = line.rstrip(" ")
+    if stripped.endswith("\\") and len(line) > len(stripped):
+        stripped += " "
+    pattern = stripped
+    if not pattern or pattern.startswith("#"):
+        return None
+    negate = pattern.startswith("!")
+    if negate or pattern.startswith(("\\#", "\\!")):
+        pattern = pattern[1:]
+    dir_only = pattern.endswith("/")
+    pattern = pattern.rstrip("/")
+    if not pattern:
+        return None
+    anchored = "/" in pattern
+    pattern = pattern.lstrip("/")
+    prefix = re.escape(base + "/") if base else ""
+    body = _glob_to_regex(pattern)
+    if not anchored:
+        body = "(?:.*/)?" + body
+    return _Rule(re.compile(f"^{prefix}{body}$", re.DOTALL), negate, dir_only)
+
+
+def _compile_rules(lines: Iterable[str], base: str) -> list[_Rule]:
+    rules = []
+    for line in lines:
+        rule = _compile_rule(line, base)
+        if rule is not None:
+            rules.append(rule)
+    return rules
+
+
+def _ignored(rel: str, is_dir: bool, rules: list[_Rule]) -> bool:
+    """Last matching rule wins, as in git."""
+    ignored = False
+    for rule in rules:
+        if rule.dir_only and not is_dir:
             continue
-        negate = pattern.startswith("!")
-        if negate:
-            pattern = pattern[1:]
-        matched = PurePosixPath(text).match(pattern) or rel.name == pattern
-        if matched and not negate:
-            return True
-    return False
+        if rule.regex.match(rel):
+            ignored = not rule.negate
+    return ignored
 
 
-def _load_ignore(root: Path, ignore_files: Iterable[str]) -> list[str]:
-    patterns: list[str] = []
+def _read_rules(directory: Path, base: str, ignore_files: Iterable[str]) -> list[_Rule]:
+    rules: list[_Rule] = []
     for name in ignore_files:
-        path = root / name
+        path = directory / name
         if path.is_file():
-            patterns.extend(
-                path.read_text(encoding="utf-8", errors="replace").splitlines()
-            )
-    return patterns
+            text = path.read_text(encoding="utf-8", errors="replace")
+            rules.extend(_compile_rules(text.splitlines(), base))
+    return rules
+
+
+def _discover(
+    root: Path, ignore_files: Iterable[str], extra_ignores: Iterable[str]
+) -> list[Path]:
+    """Walk ``root`` and return the files that no ignore rule excludes.
+
+    Ignored directories are pruned, so (as in git) nothing beneath an
+    excluded directory can be re-included. Ignore files found in
+    subdirectories apply to that subtree, after the rules of their parents.
+    """
+    ignore_files = tuple(ignore_files)
+    extra = _compile_rules(extra_ignores, "")
+    rules_for: dict[str, list[_Rule]] = {
+        "": _read_rules(root, "", ignore_files) + extra
+    }
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        current = Path(dirpath)
+        base = current.relative_to(root).as_posix()
+        base = "" if base == "." else base
+        rules = rules_for.pop(base)
+        kept = []
+        for name in sorted(dirnames):
+            if name in DEFAULT_IGNORES:
+                continue
+            rel = f"{base}/{name}" if base else name
+            if _ignored(rel, True, rules):
+                continue
+            kept.append(name)
+            rules_for[rel] = rules + _read_rules(current / name, rel, ignore_files)
+        dirnames[:] = kept
+        for name in filenames:
+            rel = f"{base}/{name}" if base else name
+            if not _ignored(rel, False, rules):
+                found.append(current / name)
+    return sorted(found)
 
 
 def pack_repository(
@@ -141,7 +258,6 @@ def pack_repository(
     if not root.is_dir():
         raise NotADirectoryError(root)
     suffixes = set(include_suffixes or TEXT_SUFFIXES)
-    patterns = _load_ignore(root, ignore_files) + list(extra_ignores)
     tok = None
     if tokenizer is not None:
         tok = tokenizer
@@ -153,11 +269,11 @@ def pack_repository(
 
     packed: list[PackedFile] = []
     sections: list[str] = [f"# Repository: {root.name}\n"]
-    for path in sorted(root.rglob("*")):
+    for path in _discover(root, ignore_files, extra_ignores):
         if not path.is_file():
             continue
         rel = PurePosixPath(path.relative_to(root).as_posix())
-        if _ignored(rel, patterns) or path.suffix.lower() not in suffixes:
+        if path.suffix.lower() not in suffixes:
             continue
         try:
             if path.stat().st_size > max_file_bytes:
