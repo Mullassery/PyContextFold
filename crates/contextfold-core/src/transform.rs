@@ -544,14 +544,19 @@ pub fn transform_text(source: &str, profile: &Profile) -> TransformOutcome {
     }
 }
 
-/// JSON: parse and re-serialise compactly. Structurally conservative; invalid
+/// JSON: remove whitespace between tokens. Every token is kept byte for
+/// byte, so long numbers keep their digits, keys keep their order and
+/// duplicate keys survive (re-serialising a parsed value used to turn
+/// 12345678901234567890123 into 1.2345678901234568e+22, sort the keys and
+/// drop duplicates). Whitespace inside protected ranges is kept. Invalid
 /// JSON is left untouched (with whitespace normalisation only) and warned.
 pub fn transform_json(source: &str, profile: &Profile) -> TransformOutcome {
     let protected = hard_protected(source, profile);
     let protected_bytes: usize = protected.iter().map(|s| s.len()).sum();
-    match serde_json::from_str::<serde_json::Value>(source) {
-        Ok(value) => {
-            let compact = serde_json::to_string(&value).unwrap_or_else(|_| source.to_string());
+    // Validate without building a value, so nothing is rounded or reordered.
+    match serde_json::from_str::<serde::de::IgnoredAny>(source) {
+        Ok(_) => {
+            let compact = minify_json(source, &protected);
             if compact.len() >= source.len() {
                 let mut out = TransformOutcome::noop(source);
                 out.protected_bytes = protected_bytes;
@@ -587,6 +592,48 @@ pub fn transform_json(source: &str, profile: &Profile) -> TransformOutcome {
             out
         }
     }
+}
+
+/// Drop JSON whitespace outside strings and outside `protected` spans.
+/// `source` must be valid JSON. Whitespace is ASCII, so every cut is on a
+/// char boundary.
+fn minify_json(source: &str, protected: &[Span]) -> String {
+    let protected = merge_spans(protected.to_vec());
+    let mut next_span = 0usize;
+    let mut out = String::with_capacity(source.len());
+    let mut copied_to = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    for (i, b) in source.bytes().enumerate() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match b {
+            b'"' => in_string = true,
+            b' ' | b'\t' | b'\n' | b'\r' => {
+                while next_span < protected.len() && protected[next_span].end <= i {
+                    next_span += 1;
+                }
+                let is_protected = protected
+                    .get(next_span)
+                    .is_some_and(|span| span.start <= i && i < span.end);
+                if !is_protected {
+                    out.push_str(&source[copied_to..i]);
+                    copied_to = i + 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    out.push_str(&source[copied_to..]);
+    out
 }
 
 /// Log handling: collapse consecutive duplicate events beyond `retain`.
