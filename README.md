@@ -26,6 +26,19 @@ It is a *transformation engine for content you already have* — not an inferenc
 orchestrator, retrieval engine, token-counting library, PDF processor, or agent
 framework.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Folding, token budgets, profiles | **Well** | 47 Rust tests, and Python tests | No known gap |
+| Packing a repository | **Well** | Python tests | Very large repositories |
+| Token counters | **Partly** | The default one | Each optional counter |
+| Benchmark tool | **Partly** | Python tests with a small fixed collection | Your own data |
+
+Last checked: 2026-12-23.
+
 ## Install
 
 ```bash
