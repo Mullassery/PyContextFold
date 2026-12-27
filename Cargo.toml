@@ -15,7 +15,7 @@ edition = "2021"
 rust-version = "1.75"
 license = "MIT"
 repository = "https://github.com/Mullassery/PyContextFold"
-authors = ["Georgi Mullassery"]
+authors = ["Georgi Mammen Mullassery <mullassery@gmail.com>"]
 
 [workspace.dependencies]
 contextfold-core = { path = "crates/contextfold-core", version = "0.1.3" }
