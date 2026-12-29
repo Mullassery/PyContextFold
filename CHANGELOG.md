@@ -6,6 +6,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-29
+
+### Fixed
+
+- Packing a repository now follows `.gitignore` for directory (`secrets/`), anchored
+  (`/local.yaml`) and `**` patterns. Files ignored that way, such as
+  `secrets/prod.yaml`, were packed into the bundle.
+
+### Added
+
+- **`benches/comparative/`**: pinned evidence-retention and answer-quality
+  study vs Repomix 0.5.0 and LLMLingua 0.2.2 (gpt2 proxy), with run/judge
+  scripts, ten pinned questions, a local Qwen 3B judge, and measured JSON
+  results. Validation with a human/frontier judge and larger corpus remains pending.
+
+## [0.1.3] - 2026-10-24
+
 ### Fixed
 - Bench adapters now match the real sibling APIs: `pytokencalc.estimate_cost`
   signature, `pyapicheck` endpoint inventory, `pyagenthound.evaluate_with_inspect`,
@@ -16,10 +33,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **`benches/comparative/`**: pinned evidence-retention and answer-quality
-  study vs Repomix 0.5.0 and LLMLingua 0.2.2 (gpt2 proxy), with run/judge
-  scripts, ten pinned questions, a local Qwen 3B judge, and measured JSON
-  results. Validation with a human/frontier judge and larger corpus remains pending.
 - **`pycontextfold.bench`**: an offline-first benchmarking foundation.
   - Immutable, JSON-round-trippable models (`Document`, `GroundTruth`,
     `Dataset`, `ExperimentConfig`, `MetricResult`, `OptimizationResult`).
@@ -61,8 +74,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and a cross-platform wheel/sdist release workflow (`PyO3/maturin-action` with
   PyPI trusted publishing).
 - `docs/ECOSYSTEM_ASSESSMENT.md` and `docs/ROADMAP.md`.
-
-## [0.1.3] - 2026-10-24
 
 ### Fixed
 - Use a package import for the benchmark adapter base so ruff's `PLR0402`
